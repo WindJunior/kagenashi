@@ -47,7 +47,7 @@ export async function dadosDaDemo(rel, baixarArquivo = async u => (await fetch(u
 export function pedacos(d) {
   if (!d) return {
     chamada: '<a class="baixar" href="#teaser"><b>Ver o teaser</b><small>A demo para Windows sai em breve</small></a>',
-    secao: '<h2>A demo sai em breve</h2><p>Ela vai para esta página, de graça, para Windows. Traz o prólogo e o capítulo 1.</p>',
+    secao: '<div><h2>A demo sai em breve</h2><p class="breve">Ela vai para esta página, de graça, para Windows. Traz o prólogo e o capítulo 1.</p></div>',
   };
   const exe = /\.exe$/i.test(d.arquivo);
   return {
