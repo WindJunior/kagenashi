@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>KAGENASHI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jogo de ação e história em pixel art. Os inimigos só caem quando a espada volta para a bainha. Baixe a demo para Windows.">
+<meta name="theme-color" content="#0f1522">
+<meta property="og:title" content="KAGENASHI">
+<meta property="og:description" content="Jogo de ação e história em pixel art. Os inimigos só caem quando a espada volta para a bainha.">
+<meta property="og:type" content="website">
+<!--og-->
+<link rel="icon" href="arte/icone.png">
+<link rel="preload" href="fontes/kaisei-tokumin-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header id="topo">
+  <canvas id="cais" aria-hidden="true"></canvas>
+  <nav aria-label="Seções">
+    <a href="#teaser">Teaser</a><a href="#cidade">Cidade</a><a href="#combate">Combate</a><a href="#musica">Músicas</a><a href="#demo">Demo</a>
+  </nav>
+  <div class="abre">
+    <h1><img src="arte/titulo.webp" width="295" height="50" alt="KAGENASHI"></h1>
+    <p>Um jogo de ação e história em pixel art. Os inimigos só caem quando a espada volta para a bainha.</p>
+    <!--demo:chamada-->
+  </div>
+  <div class="dica">
+    <button id="atacar" type="button">Atacar</button>
+    <span>ou clique no cais</span>
+  </div>
+</header>
+
+<main>
+<section id="teaser">
+  <h2>Teaser</h2>
+  <video controls preload="none" playsinline poster="arte/capa-teaser.webp" width="1280" height="720" src="video/teaser.mp4"></video>
+</section>
+
+<section id="cidade">
+  <div class="texto">
+    <h2>Uma cidade que não dorme direito</h2>
+    <p>Kay foi encontrado no canal de Kirisame com uma espada e uma máscara quebrada. Não se lembra de quem era. Dona Hana deu a ele um lugar na casa de chá, e quase um ano se passou.</p>
+    <p>Hoje ele conserta telhas, faz entregas e conhece os vizinhos pelo nome. Aí os cobradores voltam a bater no portão.</p>
+  </div>
+  <div class="lugares">
+    <ul id="trilho" tabindex="0" aria-label="Lugares da cidade">
+      <li><img src="arte/lugar-patio.webp" width="640" height="336" alt="Fachada da casa de chá à noite, com lanternas acesas e uma árvore branca ao fundo."><h3>Casa de chá</h3><p>Hana recolheu Kay aqui. A goteira do salão é problema dele.</p></li>
+      <li><img src="arte/lugar-ladeira.webp" width="640" height="336" loading="lazy" alt="Rua em degraus no fim da tarde, com uma casa verde e roupas no varal."><h3>Ladeira</h3><p>O caminho das entregas, entre a casa de chá e a feira.</p></li>
+      <li><img src="arte/lugar-feira.webp" width="640" height="336" loading="lazy" alt="Barracas de feira iluminadas por lanternas coloridas, com gente passando."><h3>Feira</h3><p>Caquis, máscaras e conversa. Tem quem baixe a voz quando Kay passa.</p></li>
+      <li><img src="arte/lugar-padaria.webp" width="640" height="336" loading="lazy" alt="Interior de uma padaria com forno de tijolo aceso e pães nas prateleiras."><h3>Padaria da Yuriko</h3><p>O forno já está aceso quando o resto da rua fecha.</p></li>
+      <li><img src="arte/lugar-canal.webp" width="640" height="336" loading="lazy" alt="Ponte em arco sobre o canal, com a lua cheia ao fundo e refletida na água."><h3>Canal</h3><p>Na noite das lanternas, cada um solta a sua na água.</p></li>
+    </ul>
+    <div class="setas"><button id="volta" type="button" aria-label="Lugar anterior">Anterior</button><button id="vai" type="button" aria-label="Próximo lugar">Próximo</button></div>
+  </div>
+</section>
+
+<section id="combate">
+  <div class="texto">
+    <h2>Corte agora, eles caem depois</h2>
+    <p>Cada golpe se soma até a marca vermelha aparecer. Quem está marcado continua de pé. Quando Kay guarda a espada, todos caem de uma vez.</p>
+  </div>
+  <ul class="golpes">
+    <li><i style="--f:url(arte/k-corte.webp);--n:6;--t:.75s"></i><b>Atacar</b><span>Botão esquerdo do mouse</span></li>
+    <li><i style="--f:url(arte/k-embainhar.webp);--n:12;--t:1.5s"></i><b>Embainhar</b><span><kbd>Q</kbd></span></li>
+    <li><i style="--f:url(arte/k-avanco.webp);--n:4;--t:.32s"></i><b>Dash</b><span>Botão direito ou <kbd>F</kbd></span></li>
+    <li><i style="--f:url(arte/k-cambalhota.webp);--n:9;--t:.8s"></i><b>Cambalhota</b><span><kbd>Ctrl</kbd> ou <kbd>C</kbd></span></li>
+    <li><i style="--f:url(arte/k-corrida.webp);--n:12;--t:.72s"></i><b>Correr</b><span>Segure <kbd>Shift</kbd></span></li>
+    <li><i style="--f:url(arte/k-giro.webp);--n:8;--t:.6s"></i><b>Pular</b><span><kbd>Espaço</kbd></span></li>
+  </ul>
+  <p class="nota">Andar é <kbd>A</kbd> e <kbd>D</kbd>, conversar é <kbd>E</kbd>. No começo Kay só tem a espada. O dash vem depois.</p>
+</section>
+
+<section id="musica">
+  <div class="texto">
+    <h2>Músicas do jogo</h2>
+    <p>Quatro faixas da trilha, inteiras.</p>
+  </div>
+  <ul class="faixas">
+    <li class="faixa" data-som="som/casa-de-cha.mp3"><button type="button" aria-label="Tocar Casa de chá"></button><b>Casa de chá</b><span>Conversas no salão</span><em>2:38</em></li>
+    <li class="faixa" data-som="som/feira-de-kirisame.mp3"><button type="button" aria-label="Tocar Feira de Kirisame"></button><b>Feira de Kirisame</b><span>A cidade cheia, sem luta</span><em>2:56</em></li>
+    <li class="faixa" data-som="som/iris.mp3"><button type="button" aria-label="Tocar Íris"></button><b>Íris</b><span>O barco no canal</span><em>2:39</em></li>
+    <li class="faixa" data-som="som/doze-de-uma-vez.mp3"><button type="button" aria-label="Tocar Doze de uma vez"></button><b>Doze de uma vez</b><span>A luta do beco</span><em>2:45</em></li>
+  </ul>
+</section>
+
+<div id="virada" aria-hidden="true"><div><img src="arte/lugar-telhado.webp" width="640" height="336" alt=""><img id="dia" src="arte/lugar-dia.webp" width="640" height="336" alt=""></div></div>
+
+<section id="demo">
+  <!--demo:secao-->
+</section>
+</main>
+
+<footer>
+  <p>KAGENASHI está em desenvolvimento para PC. Parte das artes foi feita com ajuda de IA.</p>
+  <!--redes-->
+</footer>
+<script src="jogo.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>

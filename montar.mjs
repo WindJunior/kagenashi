@@ -1,0 +1,84 @@
+// Monta o site em ./publicar com os dados da última demo publicada em Releases.
+// Uso: node montar.mjs            (no GitHub, sem nada a configurar)
+//      node montar.mjs --exemplo  (prévia com dados de exemplo)
+import { cp, readFile, writeFile, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+const cfg = JSON.parse(await readFile('config.json', 'utf8'));
+const repo = cfg.repositorio || process.env.GITHUB_REPOSITORY;
+const exemplo = process.argv.includes('--exemplo');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const aviso = m => console.log(`::warning::${m}`);
+
+async function ultimaDemo() {
+  if (exemplo) return JSON.parse(await readFile('exemplo-release.json', 'utf8'));
+  if (!repo) return null;
+  const r = await fetch(`${process.env.GITHUB_API_URL || 'https://api.github.com'}/repos/${repo}/releases/latest`, {
+    headers: { accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) },
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`O GitHub respondeu ${r.status} ao procurar a demo. O site no ar continua como está.`);
+  return r.json();
+}
+
+export async function dadosDaDemo(rel, baixarArquivo = async u => (await fetch(u)).body) {
+  if (!rel) return null;
+  const arquivo = (rel.assets || []).filter(a => /\.(zip|exe)$/i.test(a.name)).sort((a, b) => b.size - a.size)[0];
+  if (!arquivo) { aviso('A última release não tem .zip nem .exe. O site saiu sem o botão de baixar.'); return null; }
+  let hash = /^sha256:([0-9a-f]{64})$/i.exec(arquivo.digest || '')?.[1]?.toLowerCase();
+  if (!hash) {
+    const h = createHash('sha256');
+    for await (const parte of await baixarArquivo(arquivo.browser_download_url)) h.update(parte);
+    hash = h.digest('hex');
+  }
+  const texto = (rel.body || '').replace(/\r/g, '');
+  const vt = /virustotal\.com\/gui\/file\/([0-9a-f]{64})/i.exec(texto)?.[1]?.toLowerCase();
+  if (vt && vt !== hash) aviso('O link do VirusTotal é de outro arquivo, não desta demo. O site saiu sem ele.');
+  const linhas = texto.split('\n').map(l => l.trim()).filter(l => l && !/virustotal/i.test(l));
+  return {
+    versao: rel.name || rel.tag_name, arquivo: arquivo.name, url: arquivo.browser_download_url, hash,
+    vt: vt === hash ? `https://www.virustotal.com/gui/file/${hash}` : '',
+    tamanho: `${Math.round(arquivo.size / 1e6).toLocaleString('pt-BR')} MB`,
+    data: new Date(rel.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
+    novidades: linhas.map(l => l.replace(/^([-*•]|#+)\s*/, '').replace(/\*\*|`/g, '')),
+  };
+}
+
+export function pedacos(d) {
+  if (!d) return {
+    chamada: '<a class="baixar" href="#teaser"><b>Ver o teaser</b><small>A demo para Windows sai em breve</small></a>',
+    secao: '<h2>A demo sai em breve</h2><p>Ela vai para esta página, de graça, para Windows. Traz o prólogo e o capítulo 1.</p>',
+  };
+  const exe = /\.exe$/i.test(d.arquivo);
+  return {
+    chamada: `<a class="baixar" href="#demo"><b>Baixar a demo</b><small>Grátis, para Windows, ${esc(d.tamanho)}</small></a>`,
+    secao: `${exemplo ? '<p class="exemplo">Prévia: versão, tamanho, novidades e código abaixo são exemplos. O botão ainda não baixa nada.</p>' : ''}
+  <div class="duas"><div>
+    <div class="bloco"><h2>Baixe a demo</h2>
+      <a class="baixar" ${exemplo ? 'href="#demo"' : `href="${esc(d.url)}"`}><b>Baixar para Windows</b><small>${esc(d.versao)}, ${esc(d.tamanho)}</small></a></div>
+    <div class="bloco"><p>A demo traz o prólogo e o capítulo 1, com cinco noites em Kirisame. É grátis e não precisa instalar: ${exe ? 'baixe e abra' : 'extraia o arquivo e abra'} o KAGENASHI.</p><p>Publicada em ${esc(d.data)}, para Windows de 64 bits.</p></div>
+    ${d.novidades.length ? `<div class="bloco"><h3>Novidades desta versão</h3><ul>${d.novidades.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+  </div><div>
+    <div class="bloco"><h3>Confira o arquivo</h3>
+      ${d.vt ? `<p>O VirusTotal passou esta demo por dezenas de antivírus. <a href="${esc(exemplo ? 'https://www.virustotal.com/' : d.vt)}" rel="noopener" target="_blank">Veja o relatório completo</a>.</p>` : ''}
+      <p>Este é o código SHA-256 do arquivo. Se o seu der igual, você tem o mesmo arquivo que publicamos.${d.vt ? ' Dá para buscar por ele no VirusTotal também.' : ''}</p>
+      <div class="codigo"><code id="codigo">${esc(d.hash)}</code><button id="copiar" type="button" aria-live="polite">Copiar</button></div></div>
+    <div class="bloco"><h3>Se o Windows mostrar um aviso</h3><p>O Windows pode dizer que não reconhece o programa, porque a demo ainda não tem assinatura digital. Confira o código acima. Se estiver igual, clique em “Mais informações” e depois em “Executar assim mesmo”.</p></div>
+  </div></div>`,
+  };
+}
+
+const demo = await dadosDaDemo(await ultimaDemo());
+const p = pedacos(demo);
+const [dono, nome] = (repo || '/').split('/');
+const base = cfg.endereco || (repo ? `https://${dono.toLowerCase()}.github.io/${nome === `${dono}.github.io` ? '' : nome + '/'}` : '');
+const redes = Object.entries(cfg.redes).filter(([, u]) => /^https:\/\//.test(u)).map(([n, u]) => `<a href="${esc(u)}">${esc(n)}</a>`);
+if (cfg.contato) redes.push(`<a href="mailto:${esc(cfg.contato)}">${esc(cfg.contato)}</a>`);
+let html = await readFile('site/index.html', 'utf8');
+for (const [m, v] of [['demo:chamada', p.chamada], ['demo:secao', p.secao], ['redes', redes.length ? `<nav aria-label="Redes">${redes.join('')}</nav>` : ''],
+  ['og', base ? `<meta property="og:image" content="${esc(new URL('arte/compartilhar.jpg', base))}">\n<meta name="twitter:card" content="summary_large_image">` : '']])
+  html = html.replace(`<!--${m}-->`, () => v);
+await rm('publicar', { recursive: true, force: true });
+await cp('site', 'publicar', { recursive: true });
+await writeFile('publicar/index.html', html);
+console.log(demo ? `Site montado com a demo ${demo.versao} (${demo.arquivo}, ${demo.tamanho}). VirusTotal: ${demo.vt ? 'sim' : 'não'}.` : 'Site montado sem demo.');
