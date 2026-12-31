@@ -15,7 +15,9 @@ A pasta `demo/` guarda a demo 0.2.0, usada só enquanto não existe nenhuma rele
 ## Mostrar o VirusTotal
 1. Envie **o mesmo `.zip`** em https://www.virustotal.com.
 2. Copie o endereço da página do resultado.
-3. Edite a release, cole o endereço em uma linha da descrição e salve.
+3. Edite a release e cole o endereço em uma linha da descrição, com o placar ao lado, como em `https://www.virustotal.com/gui/file/... 0/63`.
+
+O destaque “Livre de vírus” só aparece com o placar em zero. Copie o número que está no relatório.
 
 O site confere se o relatório é mesmo desse arquivo. Se for de outro, o link não aparece.
 O arquivo enviado ao VirusTotal fica disponível para as empresas de segurança que usam o serviço.

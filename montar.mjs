@@ -25,7 +25,7 @@ async function ultimaDemo() {
 async function demoDaPasta() {
   let d; try { d = JSON.parse(await readFile('demo/demo.json', 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
   const caminho = `demo/${d.arquivo}`, hash = createHash('sha256').update(await readFile(caminho)).digest('hex');
-  return { copiar: caminho, name: d.versao, published_at: `${d.data}T12:00:00Z`, body: [...d.novidades, d.virustotal || ''].join('\n'),
+  return { copiar: caminho, name: d.versao, published_at: `${d.data}T12:00:00Z`, body: [...d.novidades, `${d.virustotal || ''} ${d.antivirus || ''}`].join('\n'),
     assets: [{ name: d.arquivo, size: (await stat(caminho)).size, digest: `sha256:${hash}`, browser_download_url: `baixar/${encodeURIComponent(d.arquivo)}` }] };
 }
 
@@ -42,10 +42,13 @@ export async function dadosDaDemo(rel, baixarArquivo = async u => (await fetch(u
   const texto = (rel.body || '').replace(/\r/g, '');
   const vt = /virustotal\.com\/gui\/file\/([0-9a-f]{64})/i.exec(texto)?.[1]?.toLowerCase();
   if (vt && vt !== hash) aviso('O link do VirusTotal é de outro arquivo, não desta demo. O site saiu sem ele.');
+  // Placar escrito ao lado do link, como 0/63. O selo de "livre de vírus" só sai com zero.
+  const placar = /virustotal\.com\S*\s+(\d+)\s*\/\s*(\d+)/i.exec(texto);
   const linhas = texto.split('\n').map(l => l.trim()).filter(l => l && !/virustotal/i.test(l));
   return {
     versao: rel.name || rel.tag_name, arquivo: arquivo.name, url: arquivo.browser_download_url, hash,
     vt: vt === hash ? `https://www.virustotal.com/gui/file/${hash}` : '',
+    limpos: vt === hash && placar && +placar[1] === 0 && +placar[2] > 0 ? +placar[2] : 0,
     tamanho: `${Math.round(arquivo.size / 1e6).toLocaleString('pt-BR')} MB`,
     data: new Date(rel.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
     novidades: linhas.map(l => l.replace(/^([-*•]|#+)\s*/, '').replace(/\*\*|`/g, '')),
@@ -57,19 +60,24 @@ export function pedacos(d) {
     chamada: '<a class="baixar" href="#teaser"><b>Ver o teaser</b><small>A demo para Windows sai em breve</small></a>',
     secao: '<div><h2>A demo sai em breve</h2><p class="breve">Ela vai para esta página, de graça, para Windows. Traz o prólogo e o capítulo 1.</p></div>',
   };
+  const vt = exemplo ? 'https://www.virustotal.com/' : d.vt, fora = 'rel="noopener" target="_blank"';
+  const selo = !d.vt ? '' : `<aside class="selo" aria-label="Verificação de vírus">
+      ${d.limpos ? `<h3>Livre de vírus</h3><p class="placar">Nenhum dos ${d.limpos} antivírus encontrou ameaças</p>` : '<h3>Verificada por antivírus</h3>'}
+      <p>A análise foi feita pelo VirusTotal, um serviço do Google, neste mesmo arquivo que você vai baixar.</p>
+      <a class="relatorio" href="${esc(vt)}" ${fora}><b>Ver o relatório no VirusTotal</b><small>Abre www.virustotal.com em outra aba</small></a></aside>`;
   const exe = /\.exe$/i.test(d.arquivo);
   return {
-    chamada: `<div class="acoes"><a class="baixar" href="#demo"><b>Baixar a demo</b><small>Grátis, para Windows, ${esc(d.tamanho)}</small></a><a class="ver" href="#teaser">Ver o teaser</a></div>`,
+    chamada: `<div class="acoes"><a class="baixar" href="#demo"><b>Baixar a demo</b><small>Grátis, para Windows, ${esc(d.tamanho)}</small></a><a class="ver" href="#teaser">Ver o teaser</a></div>${d.limpos ? `<p class="limpa"><b>Livre de vírus</b> <span>Nenhum dos ${d.limpos} antivírus encontrou ameaças.</span> <a href="${esc(vt)}" ${fora}>Ver no VirusTotal</a></p>` : ''}`,
     secao: `${exemplo ? '<p class="exemplo">Prévia: versão, tamanho, novidades e código abaixo são exemplos. O botão ainda não baixa nada.</p>' : ''}
-  <div class="duas"><div>
-    <div class="bloco"><h2>Baixe a demo</h2>
-      <a class="baixar" ${exemplo ? 'href="#demo"' : `href="${esc(d.url)}"`}><b>Baixar para Windows</b><small>${esc(d.versao)}, ${esc(d.tamanho)}</small></a></div>
+  <div class="duas"><div><h2>Baixe a demo</h2>
+      <a class="baixar" ${exemplo ? 'href="#demo"' : `href="${esc(d.url)}"`}><b>Baixar para Windows</b><small>${esc(d.versao)}, ${esc(d.tamanho)}</small></a>
+      <p class="origem">${esc(d.arquivo)}, direto ${/^https?:/.test(d.url) ? 'do GitHub' : 'deste site'}</p></div>${selo}</div>
+  <div class="duas resto"><div>
     <div class="bloco"><p>A demo traz o prólogo e o capítulo 1, com cinco noites em Kirisame. É grátis e não precisa instalar: ${exe ? 'baixe e abra' : 'extraia o arquivo e abra'} o KAGENASHI.</p><p>Publicada em ${esc(d.data)}, para Windows de 64 bits.</p></div>
     ${d.novidades.length ? `<div class="bloco"><h3>Novidades desta versão</h3><ul>${d.novidades.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
   </div><div>
     <div class="bloco"><h3>Confira o arquivo</h3>
-      ${d.vt ? `<p>O VirusTotal passou esta demo por dezenas de antivírus. <a href="${esc(exemplo ? 'https://www.virustotal.com/' : d.vt)}" rel="noopener" target="_blank">Veja o relatório completo</a>.</p>` : ''}
-      <p>Este é o código SHA-256 do arquivo. Se o seu der igual, você tem o mesmo arquivo que publicamos.${d.vt ? ' Dá para buscar por ele no VirusTotal também.' : ''}</p>
+      <p>Este é o código SHA-256 do arquivo. Se o seu der igual, você tem o mesmo arquivo que publicamos.${d.vt ? ' É o mesmo código que aparece no relatório do VirusTotal.' : ''}</p>
       <div class="codigo"><code id="codigo">${esc(d.hash)}</code><button id="copiar" type="button" aria-live="polite">Copiar</button></div></div>
     <div class="bloco"><h3>Se o Windows mostrar um aviso</h3><p>O Windows pode dizer que não reconhece o programa, porque a demo ainda não tem assinatura digital. Confira o código acima. Se estiver igual, clique em “Mais informações” e depois em “Executar assim mesmo”.</p></div>
   </div></div>`,

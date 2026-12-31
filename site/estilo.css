@@ -6,7 +6,7 @@
   --noite:#0d121d; --pedra:#141b2a; --telha:#1e283a;
   --lua:#eceeea; --nevoa:#b4bece; --longe:#8794a9; --fio:rgba(236,238,234,.12);
   --marca:#ff2945;
-  --papel:#d5dadc; --bruma:#c6cdd1; --tinta:#141a28; --tinta2:#3d475a; --fiodia:rgba(20,26,40,.2);
+  --papel:#d5dadc; --bruma:#c6cdd1; --tinta:#141a28; --tinta2:#3d475a; --limpo:#1d5c43; --fiodia:rgba(20,26,40,.2);
   --margem:clamp(20px,5vw,72px); --largo:1440px;
   --curva:cubic-bezier(.22,1,.36,1);
   color-scheme:dark;
@@ -48,6 +48,9 @@ button:active{transform:scale(.98)}
 .baixar:hover{background:#fff}
 .baixar:focus-visible{outline-offset:-6px}
 .ver{padding:8px 0}
+.abre .limpa{margin-top:20px;width:fit-content;max-width:100%;padding:8px 16px;background:var(--limpo);color:#fff;font-size:16px;line-height:24px}
+.limpa b{margin-right:4px}
+.limpa a{color:#fff;white-space:nowrap}
 .dica{margin-top:auto;padding:0 var(--margem) 24px;display:flex;align-items:center;gap:12px;font-size:15px}
 .dica span{background:rgba(13,18,29,.7);padding:4px 8px}
 .dica button,.setas button,#guardar{background:rgba(13,18,29,.86);color:var(--lua);border:1px solid rgba(236,238,234,.4)}
@@ -123,6 +126,16 @@ video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(40px,7vw,112px)}
 #demo .baixar{background:var(--tinta);color:var(--papel);margin-top:32px}
 #demo .baixar:hover{background:#232d42}
+#demo .origem{margin-top:12px;font-size:15px;line-height:20px;overflow-wrap:anywhere}
+.duas.resto{margin-top:64px}
+.selo{background:var(--limpo);color:#fff;padding:32px;align-self:start}
+#demo .selo h3{font-size:36px;line-height:44px;margin:0}
+#demo .selo p{color:#dcebe3;margin-top:12px}
+#demo .selo .placar{color:#fff;font-size:20px;line-height:28px;margin-top:4px}
+.relatorio{display:inline-grid;gap:4px;margin-top:24px;padding:12px 20px;background:#fff;color:var(--tinta);text-decoration:none;transition:background-color .15s var(--curva)}
+.relatorio:hover{background:#dcebe3}
+.selo .relatorio:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.relatorio small{font-size:14px;line-height:20px;color:var(--tinta2)}
 #demo h3{margin-bottom:8px}
 #demo p,#feedback p{max-width:34em;color:var(--tinta2)}
 #demo p+p,#feedback p+p,.breve,#feedback h2+p{margin-top:16px}
