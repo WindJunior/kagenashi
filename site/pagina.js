@@ -39,7 +39,7 @@ faixas.forEach(f => botao(f).onclick = () => {
 });
 ['play', 'pause', 'ended'].forEach(e => som.addEventListener(e, mostrar));
 som.addEventListener('timeupdate', () => atual?.style.setProperty('--p', som.duration ? som.currentTime / som.duration : 0));
-const filme = document.querySelector('video');
+const filme = document.getElementById('filme');
 filme.addEventListener('play', () => som.pause()); som.addEventListener('play', () => filme.pause());
 
 // Copiar o código do arquivo
@@ -48,5 +48,61 @@ copiar?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(document.getElementById('codigo').textContent.trim()); copiar.textContent = 'Copiado'; }
   catch { copiar.textContent = 'Selecione e copie'; getSelection().selectAllChildren(document.getElementById('codigo')); }
   setTimeout(() => copiar.textContent = 'Copiar', 2200);
+});
+
+// Os doze marcados: a cena espera em laço até alguém guardar a espada.
+const doze = document.getElementById('doze'), guardar = document.getElementById('guardar'), rotulo = guardar.querySelector('span');
+const ESPERA = 3.55, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cena = 'espera', aVista = false;
+doze.addEventListener('timeupdate', () => { if (cena === 'espera' && doze.currentTime > ESPERA - .3) doze.currentTime = 0; });
+doze.addEventListener('ended', () => { cena = 'fim'; rotulo.textContent = 'De novo'; guardar.disabled = false; });
+const usar = () => {
+  if (guardar.disabled) return;
+  if (cena === 'fim') { cena = 'espera'; rotulo.textContent = 'Guardar a espada'; doze.muted = true; doze.currentTime = 0; if (!quieto) doze.play().catch(() => {}); return; }
+  cena = 'golpe'; guardar.disabled = true; doze.muted = false;
+  const vai = () => { doze.currentTime = ESPERA; doze.play().catch(() => { doze.muted = true; doze.play().catch(() => { cena = 'espera'; guardar.disabled = false; }); }); };
+  doze.readyState ? vai() : (doze.addEventListener('loadedmetadata', vai, { once: true }), doze.load());
+};
+guardar.addEventListener('click', usar);
+addEventListener('keydown', e => { if (aVista && e.key.toLowerCase() === 'q' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select')) usar(); });
+new IntersectionObserver(([e]) => {
+  aVista = e.isIntersecting;
+  if (aVista && !quieto && cena === 'espera') doze.play().catch(() => {});
+  if (!aVista && cena === 'espera') doze.pause();
+}, { threshold: .35 }).observe(doze);
+
+// Golpes: mexem ao aparecer e quando alguém passa por cima
+const golpes = [...document.querySelectorAll('.golpes li')];
+const mexer = li => li.classList.add('mexe');
+golpes.forEach(li => {
+  ['pointerenter', 'focus', 'click'].forEach(e => li.addEventListener(e, () => mexer(li)));
+  li.addEventListener('animationend', () => li.classList.remove('mexe'));
+});
+const olho = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mexer(e.target); olho.unobserve(e.target); } }), { threshold: .6 });
+golpes.forEach(li => olho.observe(li));
+
+// Feedback
+const retorno = document.getElementById('retorno'), avisoR = document.getElementById('aviso-retorno');
+const relato = () => {
+  const d = new FormData(retorno), v = n => (d.get(n) || '').trim();
+  return { titulo: `${v('tipo')}: ${v('texto').replace(/\s+/g, ' ').slice(0, 60)}`, corpo: `${v('tipo')}\nParte do jogo: ${v('parte')}\nVersão: ${retorno.dataset.versao || 'não informada'}\n\n${v('texto')}` };
+};
+retorno.addEventListener('submit', async e => {
+  e.preventDefault(); const { titulo, corpo } = relato();
+  if (!retorno.dataset.envio) {
+    const u = new URL(`https://github.com/${retorno.dataset.repo}/issues/new`);
+    u.searchParams.set('title', titulo); u.searchParams.set('body', corpo.slice(0, 3000));
+    open(u, '_blank', 'noopener'); avisoR.textContent = 'O GitHub abriu em outra aba. Falta confirmar o envio lá.'; return;
+  }
+  const b = retorno.querySelector('[type=submit]'); b.disabled = true; avisoR.textContent = 'Enviando';
+  try {
+    const r = await fetch(retorno.dataset.envio, { method: 'POST', body: new FormData(retorno), headers: { accept: 'application/json' } });
+    if (!r.ok) throw 0; retorno.reset(); avisoR.textContent = 'Recebido. Obrigado por jogar.';
+  } catch { avisoR.textContent = 'Não foi enviado. O seu texto continua aqui: tente de novo ou copie.'; }
+  b.disabled = false;
+});
+document.getElementById('copiar-retorno').addEventListener('click', async () => {
+  if (!retorno.reportValidity()) return;
+  try { await navigator.clipboard.writeText(relato().corpo); avisoR.textContent = 'Texto copiado.'; } catch { avisoR.textContent = 'O navegador não deixou copiar. Selecione o texto e copie.'; }
 });
 }

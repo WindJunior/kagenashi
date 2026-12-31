@@ -1,3 +1,14 @@
-{"name":"Demo 0.3","tag_name":"demo-0.3","published_at":"2026-12-30T12:00:00Z",
-"body":"- Retratos novos nas conversas\n- Três espaços para salvar\n- Lutas do capítulo 1 mais longas\nhttps://www.virustotal.com/gui/file/3f0a5c1d9b7e42688c0d1e5f7a9b3c2d4e6f80112233445566778899aabbccdd",
-"assets":[{"name":"KAGENASHI-demo.zip","size":142000000,"digest":"sha256:3f0a5c1d9b7e42688c0d1e5f7a9b3c2d4e6f80112233445566778899aabbccdd","browser_download_url":"https://example.com/KAGENASHI-demo.zip"}]}
+{
+ "name": "Demo 0.2.0",
+ "tag_name": "demo-0.2.0",
+ "published_at": "2026-12-31T12:00:00Z",
+ "body": "- Prólogo e capítulo 1 completos\n- Três espaços para salvar, com o tempo de jogo de cada um\n- Teclas que você pode trocar nas opções",
+ "assets": [
+  {
+   "name": "KAGENASHI-demo-0.2.0.zip",
+   "size": 79655391,
+   "digest": "sha256:b88cf334fd72b07070dcc45ce9039dc8ca1491bbcca0bb85cbf81212b6907c94",
+   "browser_download_url": "https://example.com/KAGENASHI-demo-0.2.0.zip"
+  }
+ ]
+}

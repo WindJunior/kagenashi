@@ -51,7 +51,7 @@ export function pedacos(d) {
   };
   const exe = /\.exe$/i.test(d.arquivo);
   return {
-    chamada: `<a class="baixar" href="#demo"><b>Baixar a demo</b><small>Grátis, para Windows, ${esc(d.tamanho)}</small></a>`,
+    chamada: `<div class="acoes"><a class="baixar" href="#demo"><b>Baixar a demo</b><small>Grátis, para Windows, ${esc(d.tamanho)}</small></a><a class="ver" href="#teaser">Ver o teaser</a></div>`,
     secao: `${exemplo ? '<p class="exemplo">Prévia: versão, tamanho, novidades e código abaixo são exemplos. O botão ainda não baixa nada.</p>' : ''}
   <div class="duas"><div>
     <div class="bloco"><h2>Baixe a demo</h2>
@@ -75,7 +75,13 @@ const base = cfg.endereco || (repo ? `https://${dono.toLowerCase()}.github.io/${
 const redes = Object.entries(cfg.redes).filter(([, u]) => /^https:\/\//.test(u)).map(([n, u]) => `<a href="${esc(u)}">${esc(n)}</a>`);
 if (cfg.contato) redes.push(`<a href="mailto:${esc(cfg.contato)}">${esc(cfg.contato)}</a>`);
 let html = await readFile('site/index.html', 'utf8');
-for (const [m, v] of [['demo:chamada', p.chamada], ['demo:secao', p.secao], ['redes', redes.length ? `<nav aria-label="Redes">${redes.join('')}</nav>` : ''],
+// Com "feedback" no config.json (endereço de um serviço de formulários), o site envia direto. Sem ele, abre um relato no GitHub.
+const direto = /^https:\/\//.test(cfg.feedback || '');
+for (const [m, v] of [
+  ['feedback:dados', direto ? `data-envio="${esc(cfg.feedback)}"` : `data-repo="${esc(repo || '')}"`].map((v, i) => i ? `${v} data-versao="${esc(demo?.versao || '')}"` : v),
+  ['feedback:nota', direto ? '' : '<p>O envio abre um relato já preenchido no GitHub, que é público e pede uma conta gratuita. Não escreva dados pessoais.</p>'],
+  ['feedback:contato', direto ? '<label class="campo">E-mail, se quiser resposta<input type="email" name="email" autocomplete="email"></label>' : ''],
+  ['feedback:botao', direto ? 'Enviar' : 'Continuar no GitHub'], ['demo:chamada', p.chamada], ['demo:secao', p.secao], ['redes', redes.length ? `<nav aria-label="Redes">${redes.join('')}</nav>` : ''],
   ['og', base ? `<meta property="og:image" content="${esc(new URL('arte/compartilhar.jpg', base))}">\n<meta name="twitter:card" content="summary_large_image">` : '']])
   html = html.replace(`<!--${m}-->`, () => v);
 await rm('publicar', { recursive: true, force: true });

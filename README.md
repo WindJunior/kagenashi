@@ -18,6 +18,10 @@ O botão, o tamanho, a data, as novidades e o código SHA-256 mudam sozinhos no 
 O site confere se o relatório é mesmo desse arquivo. Se for de outro, o link não aparece.
 O arquivo enviado ao VirusTotal fica disponível para as empresas de segurança que usam o serviço.
 
+## Receber feedback sem conta do GitHub
+Hoje o formulário do site abre um relato já preenchido em **Issues**, e quem manda precisa de conta no GitHub.
+Para receber por e-mail, sem mostrar o seu endereço, crie um formulário num serviço como o https://formspree.io, copie o endereço dele (começa com `https://formspree.io/f/`) e cole em `feedback`, no `config.json`.
+
 ## Mudar o resto
 - `config.json`: Instagram, TikTok, YouTube, GOG e contato. O que estiver vazio não aparece.
 - `site/index.html`: textos. `site/arte`, `site/som` e `site/video`: conteúdo.
