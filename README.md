@@ -20,9 +20,9 @@ A pasta `demo/` guarda a demo 0.2.0, usada só enquanto não existe nenhuma rele
 O site confere se o relatório é mesmo desse arquivo. Se for de outro, o link não aparece.
 O arquivo enviado ao VirusTotal fica disponível para as empresas de segurança que usam o serviço.
 
-## Receber feedback sem conta do GitHub
-Hoje o formulário do site abre um relato já preenchido em **Issues**, e quem manda precisa de conta no GitHub.
-Para receber por e-mail, sem mostrar o seu endereço, crie um formulário num serviço como o https://formspree.io, copie o endereço dele (começa com `https://formspree.io/f/`) e cole em `feedback`, no `config.json`.
+## Feedback
+O formulário do site envia pelo [Formspree](https://formspree.io/forms), e as mensagens chegam por e-mail e ficam na aba Submissions de lá.
+O endereço do formulário fica em `feedback`, no `config.json`. Se ele ficar vazio, o site abre um relato nas **Issues** do GitHub, e quem manda precisa de conta.
 
 ## Mudar o resto
 - `config.json`: Instagram, TikTok, YouTube, GOG e contato. O que estiver vazio não aparece.

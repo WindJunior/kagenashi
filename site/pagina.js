@@ -95,8 +95,10 @@ retorno.addEventListener('submit', async e => {
     open(u, '_blank', 'noopener'); avisoR.textContent = 'O GitHub abriu em outra aba. Falta confirmar o envio lá.'; return;
   }
   const b = retorno.querySelector('[type=submit]'); b.disabled = true; avisoR.textContent = 'Enviando';
+  const dados = new FormData(retorno); dados.set('versao', retorno.dataset.versao || 'não informada'); dados.set('_subject', `KAGENASHI: ${titulo}`);
+  if (!dados.get('email')) dados.delete('email');
   try {
-    const r = await fetch(retorno.dataset.envio, { method: 'POST', body: new FormData(retorno), headers: { accept: 'application/json' } });
+    const r = await fetch(retorno.dataset.envio, { method: 'POST', body: dados, headers: { accept: 'application/json' } });
     if (!r.ok) throw 0; retorno.reset(); avisoR.textContent = 'Recebido. Obrigado por jogar.';
   } catch { avisoR.textContent = 'Não foi enviado. O seu texto continua aqui: tente de novo ou copie.'; }
   b.disabled = false;

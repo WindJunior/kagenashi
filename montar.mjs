@@ -88,8 +88,8 @@ let html = await readFile('site/index.html', 'utf8');
 const direto = /^https:\/\//.test(cfg.feedback || '');
 for (const [m, v] of [
   ['feedback:dados', direto ? `data-envio="${esc(cfg.feedback)}"` : `data-repo="${esc(repo || '')}"`].map((v, i) => i ? `${v} data-versao="${esc(demo?.versao || '')}"` : v),
-  ['feedback:nota', direto ? '' : '<p>O envio abre um relato já preenchido no GitHub, que é público e pede uma conta gratuita. Não escreva dados pessoais.</p>'],
-  ['feedback:contato', direto ? '<label class="campo">E-mail, se quiser resposta<input type="email" name="email" autocomplete="email"></label>' : ''],
+  ['feedback:nota', direto ? '<p>O envio passa pelo Formspree e chega ao e-mail de quem faz o jogo. Só o texto é obrigatório.</p>' : '<p>O envio abre um relato já preenchido no GitHub, que é público e pede uma conta gratuita. Não escreva dados pessoais.</p>'],
+  ['feedback:contato', direto ? '<label class="campo">E-mail, se quiser resposta<input type="email" name="email" autocomplete="email"></label><input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>' : ''],
   ['feedback:botao', direto ? 'Enviar' : 'Continuar no GitHub'], ['demo:chamada', p.chamada], ['demo:secao', p.secao], ['redes', redes.length ? `<nav aria-label="Redes">${redes.join('')}</nav>` : ''],
   ['og', base ? `<meta property="og:image" content="${esc(new URL('arte/compartilhar.jpg', base))}">\n<meta name="twitter:card" content="summary_large_image">` : '']])
   html = html.replace(`<!--${m}-->`, () => v);
