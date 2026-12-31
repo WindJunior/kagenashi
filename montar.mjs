@@ -1,7 +1,7 @@
 // Monta o site em ./publicar com os dados da última demo publicada em Releases.
 // Uso: node montar.mjs            (no GitHub, sem nada a configurar)
 //      node montar.mjs --exemplo  (prévia com dados de exemplo)
-import { cp, readFile, writeFile, rm } from 'node:fs/promises';
+import { cp, readFile, writeFile, rm, stat, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 const cfg = JSON.parse(await readFile('config.json', 'utf8'));
@@ -19,6 +19,14 @@ async function ultimaDemo() {
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`O GitHub respondeu ${r.status} ao procurar a demo. O site no ar continua como está.`);
   return r.json();
+}
+
+// Sem release publicada, vale a demo guardada na pasta demo/ deste repositório.
+async function demoDaPasta() {
+  let d; try { d = JSON.parse(await readFile('demo/demo.json', 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  const caminho = `demo/${d.arquivo}`, hash = createHash('sha256').update(await readFile(caminho)).digest('hex');
+  return { copiar: caminho, name: d.versao, published_at: `${d.data}T12:00:00Z`, body: [...d.novidades, d.virustotal || ''].join('\n'),
+    assets: [{ name: d.arquivo, size: (await stat(caminho)).size, digest: `sha256:${hash}`, browser_download_url: `baixar/${encodeURIComponent(d.arquivo)}` }] };
 }
 
 export async function dadosDaDemo(rel, baixarArquivo = async u => (await fetch(u)).body) {
@@ -68,7 +76,8 @@ export function pedacos(d) {
   };
 }
 
-const demo = await dadosDaDemo(await ultimaDemo());
+const lancada = await ultimaDemo() || await demoDaPasta();
+const demo = await dadosDaDemo(lancada);
 const p = pedacos(demo);
 const [dono, nome] = (repo || '/').split('/');
 const base = cfg.endereco || (repo ? `https://${dono.toLowerCase()}.github.io/${nome === `${dono}.github.io` ? '' : nome + '/'}` : '');
@@ -87,4 +96,5 @@ for (const [m, v] of [
 await rm('publicar', { recursive: true, force: true });
 await cp('site', 'publicar', { recursive: true });
 await writeFile('publicar/index.html', html);
+if (lancada?.copiar) { await mkdir('publicar/baixar'); await cp(lancada.copiar, `publicar/baixar/${demo.arquivo}`); }
 console.log(demo ? `Site montado com a demo ${demo.versao} (${demo.arquivo}, ${demo.tamanho}). VirusTotal: ${demo.vt ? 'sim' : 'não'}.` : 'Site montado sem demo.');

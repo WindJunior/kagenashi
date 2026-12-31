@@ -10,6 +10,8 @@
 
 O botão, o tamanho, a data, as novidades e o código SHA-256 mudam sozinhos no site. Se a versão nova der problema, apague a release: o site volta para a anterior.
 
+A pasta `demo/` guarda a demo 0.2.0, usada só enquanto não existe nenhuma release. Depois da primeira release, ela pode ser apagada.
+
 ## Mostrar o VirusTotal
 1. Envie **o mesmo `.zip`** em https://www.virustotal.com.
 2. Copie o endereço da página do resultado.
